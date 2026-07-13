@@ -3,6 +3,7 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const { user, isAdmin, canEdit, logout } = useAuth();
+const { settings } = useSettings();
 
 // Storefront orders badge: show pending "new" orders at a glance
 const { data: ordersData } = useFetch('/api/orders', {
@@ -59,33 +60,32 @@ function isActive(href: string): boolean {
 }
 
 async function handleLogout() {
-  await logout();
-  await router.push('/auth/login');
+  try {
+    await logout();
+  } finally {
+    // Document load: leaving the admin layout for the bare auth screen.
+    // Unconditional: clearing the session unmounts this component, and the
+    // redirect must survive whatever that teardown throws.
+    window.location.href = '/auth/login';
+  }
 }
 </script>
 
 <template>
   <aside class="flex w-64 flex-col border-gray-200 bg-white ltr:border-r rtl:border-l">
-    <!-- Header -->
-    <div class="flex h-16 items-center gap-3 border-b border-gray-100 px-6">
-      <div
-        class="flex h-10 w-28 shrink-0 items-center justify-center"
+    <!-- Header: brand logo + site name -->
+    <div class="flex h-16 items-center gap-2.5 border-b border-gray-100 px-5">
+      <img
+        :src="settings?.logoUrl || '/branding/logo-small.webp'"
+        :alt="settings?.businessName || 'Atlas'"
+        class="h-9 w-auto shrink-0"
       >
-        <!-- <Icon name="lucide:boxes" class="h-5 w-5" /> -->
-        <img src="/branding/logo-small.webp" class="w-22" />
-
-      </div>
-      <!-- 
-     <div class="flex flex-col">
-        <span class="text-sm font-bold tracking-tight text-gray-900"
-          >Atlas</span
-        >
-        <span
-          class="text-[10px] font-medium text-gray-51000 uppercase tracking-wider"
-          >Inventory</span
-        > 
-      </div>
-      -->
+      <span
+        v-if="settings?.showSiteName"
+        class="truncate text-sm font-bold tracking-tight text-gray-900"
+      >
+        {{ settings?.businessName }}
+      </span>
     </div>
 
     <!-- Navigation -->

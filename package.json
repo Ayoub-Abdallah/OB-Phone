@@ -26,11 +26,13 @@
     "@nuxtjs/tailwindcss": "^6.14.0",
     "@pinia/nuxt": "^0.11.3",
     "@types/better-sqlite3": "^7.6.13",
+    "aws4fetch": "^1.0.20",
     "better-sqlite3": "^12.5.0",
     "chart.js": "^4.5.1",
     "date-fns": "^4.1.0",
     "drizzle-kit": "^0.31.7",
     "drizzle-orm": "^0.44.7",
+    "leaflet": "1.9",
     "nuxt": "^4.2.1",
     "nuxt-auth-utils": "^0.5.25",
     "pinia": "^3.0.4",
@@ -42,6 +44,7 @@
   },
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.77",
+    "@types/leaflet": "^1.9.21",
     "wrangler": "^4.51.0"
   }
 }

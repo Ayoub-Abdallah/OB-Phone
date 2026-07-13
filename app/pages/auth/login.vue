@@ -4,6 +4,7 @@ definePageMeta({
 });
 
 const { login } = useAuth();
+const { settings: brandSettings } = useSettings();
 const router = useRouter();
 
 // If setup is needed, redirect to setup
@@ -39,7 +40,9 @@ async function handleSubmit() {
 
   try {
     await login(form.email, form.password);
-    await router.push('/admin');
+    // Full navigation: crossing the auth->admin layout boundary via SPA
+    // nav wedges the root Suspense; a document load also refreshes session
+    window.location.href = '/admin';
   } catch (e: unknown) {
     const err = e as { data?: { message?: string } };
     error.value = err.data?.message || 'Invalid email or password';
@@ -58,7 +61,7 @@ async function handleSubmit() {
             class="inline-flex items-center justify-center w-[180px] rounded-lg mb-[50px]"
           >
             <!-- <Icon name="lucide:package" class="w-6 h-6 text-primary-600" /> -->
-            <img src="/branding/logo-small.webp" />
+            <img :src="brandSettings?.logoUrl || '/branding/logo-small.webp'" alt="" class="max-h-14 w-auto" />
           </div>
           <h1 class="text-2xl font-bold text-gray-900">Welcome back</h1>
           <p class="text-sm text-gray-500 mt-2">

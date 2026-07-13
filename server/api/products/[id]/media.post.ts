@@ -19,19 +19,22 @@ export default defineEventHandler(async (event) => {
 
   const form = await readFormData(event);
   const files = form.getAll('files').filter((f): f is File => f instanceof File);
+  // Optional client-generated small variants, matched to files by index
+  const thumbs = form.getAll('thumbs').filter((f): f is File => f instanceof File);
   if (files.length === 0) {
     throw createError({ statusCode: 400, message: 'No files provided' });
   }
 
   const created = [];
-  for (const file of files) {
+  for (let i = 0; i < files.length; i++) {
     created.push(
       await storeProductMedia({
         productId: id,
-        data: file,
-        filename: file.name,
-        mimeType: file.type,
+        data: files[i]!,
+        filename: files[i]!.name,
+        mimeType: files[i]!.type,
         alt: product.name,
+        thumb: thumbs[i],
       })
     );
   }

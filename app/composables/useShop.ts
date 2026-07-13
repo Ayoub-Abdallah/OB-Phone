@@ -41,11 +41,11 @@ export function useShopPrice() {
 /** Rotating pastel tile backgrounds behind product photos. */
 const TILE_CLASSES = [
   'bg-tile-blue',
-  'bg-tile-peach',
-  'bg-tile-mint',
-  'bg-tile-lilac',
   'bg-tile-sand',
+  'bg-tile-sky',
+  'bg-tile-cream',
   'bg-tile-mist',
+  'bg-tile-cloud',
 ];
 
 export function tileClassFor(id: string): string {

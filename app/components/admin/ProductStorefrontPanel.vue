@@ -63,7 +63,18 @@ async function uploadFiles(files: FileList | File[]) {
   uploading.value = true;
   try {
     const form = new FormData();
-    for (const file of list) form.append('files', file);
+    for (const file of list) {
+      // Cap the main image and ship a small card variant alongside it
+      const main = file.type.startsWith('image/')
+        ? await downscaleImage(file, 1600)
+        : file;
+      form.append('files', main);
+      if (file.type.startsWith('image/') && file.type !== 'image/svg+xml') {
+        form.append('thumbs', await downscaleImage(file, 480));
+      } else {
+        form.append('thumbs', new Blob([]));
+      }
+    }
     await $fetch(`/api/products/${productId.value}/media`, {
       method: 'POST',
       body: form,

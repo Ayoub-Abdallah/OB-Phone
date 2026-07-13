@@ -3,6 +3,15 @@ const { settings } = useSettings();
 const { locale, setLocale } = useI18n();
 const route = useRoute();
 
+// Resolve branding data inside the root Suspense so layout shells (header,
+// footer, sidebar) render logo/name server-side. Without this the layout
+// renders before these fetches settle and hydration keeps stale img[src].
+await Promise.all([
+  useAsyncData('settings', () => $fetch('/api/settings')),
+  useFetch('/api/shop/config', { key: 'shop-config' }),
+  useFetch('/api/shop/categories', { key: 'shop-categories' }),
+]);
+
 // Admin pages use the sidebar shell; everything else gets the storefront
 // layout. Pages can still opt out with definePageMeta({ layout: false }).
 const layoutName = computed(() => {
@@ -15,12 +24,30 @@ const layoutName = computed(() => {
 
 useHead({
   titleTemplate: (titleChunk) => {
-    return titleChunk ? `${titleChunk} - ${settings.value?.businessName || 'OpenStock'}` : settings.value?.businessName || 'OpenStock';
+    // Browser tab title: the configurable site title, falling back to the
+    // business name (Settings → Branding)
+    const base = settings.value?.siteTitle || settings.value?.businessName || 'OpenStock';
+    return titleChunk ? `${titleChunk} - ${base}` : base;
   },
   htmlAttrs: {
     dir: () => (locale.value === 'ar' ? 'rtl' : 'ltr'),
     lang: () => locale.value,
   },
+  // Favicon: uploaded brand favicon, or the static file as a fallback
+  link: computed(() => [
+    {
+      rel: 'icon',
+      type: settings.value?.faviconUrl ? 'image/png' : 'image/x-icon',
+      href: settings.value?.faviconUrl || '/branding/favicon.ico',
+      key: 'favicon',
+    },
+  ]),
+});
+
+// Default OpenGraph image from branding (product pages override with photos)
+useSeoMeta({
+  ogImage: () => settings.value?.ogImageUrl || undefined,
+  ogSiteName: () => settings.value?.businessName || undefined,
 });
 
 // Watch for language changes from settings (e.g., when user changes settings)

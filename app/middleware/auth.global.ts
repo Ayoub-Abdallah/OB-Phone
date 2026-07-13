@@ -2,7 +2,7 @@
 // - Public surfaces (landing, storefront) need no session
 // - /admin/** requires authentication; /admin/users requires the admin role
 // - /auth/* handles login and first-time setup
-const ADMIN_ONLY_ROUTES = ['/admin/users'];
+const ADMIN_ONLY_ROUTES = ['/admin/users', '/admin/settings/storage'];
 
 export default defineNuxtRouteMiddleware(async (to) => {
   const isAdminArea = to.path === '/admin' || to.path.startsWith('/admin/');

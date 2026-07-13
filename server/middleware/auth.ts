@@ -48,6 +48,12 @@ export default defineEventHandler(async (event) => {
     return;
   }
 
+  // @nuxt/icon serves icon data through /api/_nuxt_icon on every page,
+  // including public storefront pages
+  if (path.startsWith('/api/_nuxt_icon')) {
+    return;
+  }
+
   // These routes have their own secret-based protection
   if (publicRoutes.includes(path)) {
     return;
@@ -96,7 +102,7 @@ export default defineEventHandler(async (event) => {
   // ============================================================================
   // ADMIN-ONLY ROUTES
   // ============================================================================
-  const adminOnlyPaths = ['/api/users'];
+  const adminOnlyPaths = ['/api/users', '/api/settings/storage'];
 
   const isAdminRoute = adminOnlyPaths.some((adminPath) =>
     path.startsWith(adminPath)

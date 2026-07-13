@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useCartStore } from '~/stores/cart';
 const { t, locale, setLocale } = useI18n();
-const router = useRouter();
 const route = useRoute();
 const cart = useCartStore();
 const { config } = useShopConfig();
@@ -16,15 +15,8 @@ const topCategories = computed(() =>
   (categories.value || []).filter((c) => !c.parentId).slice(0, 4)
 );
 
-const searchQuery = ref((route.query.q as string) || '');
 const mobileOpen = ref(false);
 const langOpen = ref(false);
-
-function submitSearch() {
-  const q = searchQuery.value.trim();
-  mobileOpen.value = false;
-  router.push({ path: '/shop', query: q ? { q } : {} });
-}
 
 const locales = [
   { code: 'fr', label: 'FR' },
@@ -50,9 +42,15 @@ watch(() => route.fullPath, () => {
     class="sticky top-0 z-40 border-b border-gray-100 bg-white/90 font-store backdrop-blur supports-[backdrop-filter]:bg-white/75"
   >
     <div class="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
-      <!-- Logo -->
-      <NuxtLink to="/" class="flex shrink-0 items-center gap-2" :aria-label="config?.businessName || 'Atlas'">
-        <img src="/branding/logo-small.webp" alt="" class="h-8 w-auto" >
+      <!-- Logo + site name -->
+      <NuxtLink to="/" class="flex min-w-0 shrink-0 items-center gap-2.5" :aria-label="config?.businessName || 'Atlas'">
+        <img :src="config?.logoUrl || '/branding/logo-small.webp'" alt="" class="h-9 w-auto" >
+        <span
+          v-if="config?.showSiteName"
+          class="hidden truncate font-display text-base font-bold tracking-tight text-ink sm:block"
+        >
+          {{ config?.businessName }}
+        </span>
       </NuxtLink>
 
       <!-- Desktop nav -->
@@ -77,20 +75,10 @@ watch(() => route.fullPath, () => {
 
       <div class="flex-1" />
 
-      <!-- Search (desktop) -->
-      <form class="relative hidden md:block" role="search" @submit.prevent="submitSearch">
-        <Icon
-          name="lucide:search"
-          class="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 ltr:left-3 rtl:right-3"
-        />
-        <input
-          v-model="searchQuery"
-          type="search"
-          :placeholder="t('store.nav.searchPlaceholder')"
-          :aria-label="t('store.nav.searchPlaceholder')"
-          class="h-9 w-48 rounded-full border border-gray-200 bg-gray-50 text-sm text-ink placeholder:text-gray-400 focus:border-cobalt-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cobalt-100 lg:w-64 ltr:pl-9 ltr:pr-3 rtl:pr-9 rtl:pl-3"
-        >
-      </form>
+      <!-- Search (desktop): live results dropdown -->
+      <div class="hidden w-52 md:block lg:w-72">
+        <StoreSearchBox />
+      </div>
 
       <!-- Language switcher -->
       <div class="relative">
@@ -98,7 +86,6 @@ watch(() => route.fullPath, () => {
           type="button"
           class="flex h-9 items-center gap-1 rounded-full px-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
           :aria-expanded="langOpen"
-          :aria-label="t('store.nav.language')"
           @click="langOpen = !langOpen"
         >
           <Icon name="lucide:globe" class="h-4 w-4" />
@@ -154,18 +141,9 @@ watch(() => route.fullPath, () => {
     <!-- Mobile panel -->
     <Transition name="slide-down">
       <div v-if="mobileOpen" class="border-t border-gray-100 bg-white px-4 py-4 lg:hidden">
-        <form class="relative mb-3" role="search" @submit.prevent="submitSearch">
-          <Icon
-            name="lucide:search"
-            class="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 ltr:left-3 rtl:right-3"
-          />
-          <input
-            v-model="searchQuery"
-            type="search"
-            :placeholder="t('store.nav.searchPlaceholder')"
-            class="h-10 w-full rounded-full border border-gray-200 bg-gray-50 text-sm focus:border-cobalt-400 focus:bg-white focus:outline-none ltr:pl-9 ltr:pr-3 rtl:pr-9 rtl:pl-3"
-          >
-        </form>
+        <div class="mb-3">
+          <StoreSearchBox autofocus @navigated="mobileOpen = false" />
+        </div>
         <nav class="flex flex-col" :aria-label="t('store.nav.main')">
           <NuxtLink to="/shop" class="rounded-lg px-3 py-2.5 text-sm font-medium text-gray-800 hover:bg-gray-50">
             {{ t('store.nav.shop') }}

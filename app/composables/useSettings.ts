@@ -29,6 +29,17 @@ export interface Settings {
   phoneCountryCode: string;
   storePhone: string;
   storeAddress: string;
+  logoUrl: string;
+  faviconUrl: string;
+  ogImageUrl: string;
+  showSiteName: boolean;
+  siteTitle: string;
+  siteDescription: string;
+  facebookUrl: string;
+  instagramUrl: string;
+  tiktokUrl: string;
+  mapLat: number | null;
+  mapLng: number | null;
   stockAlerts: {
     lowStock: boolean;
     outOfStock: boolean;
@@ -49,6 +60,17 @@ function transformFromApi(api: ApiSettings): Settings {
     phoneCountryCode: api.phoneCountryCode ?? '+213',
     storePhone: api.storePhone ?? '',
     storeAddress: api.storeAddress ?? '',
+    logoUrl: (api as any).logoUrl ?? '',
+    faviconUrl: (api as any).faviconUrl ?? '',
+    ogImageUrl: (api as any).ogImageUrl ?? '',
+    showSiteName: (api as any).showSiteName !== false && (api as any).showSiteName !== 0,
+    siteTitle: (api as any).siteTitle ?? '',
+    siteDescription: (api as any).siteDescription ?? '',
+    facebookUrl: (api as any).facebookUrl ?? '',
+    instagramUrl: (api as any).instagramUrl ?? '',
+    tiktokUrl: (api as any).tiktokUrl ?? '',
+    mapLat: (api as any).mapLat ?? null,
+    mapLng: (api as any).mapLng ?? null,
     stockAlerts: {
       lowStock: Boolean(api.lowStockAlert),
       outOfStock: Boolean(api.outOfStockAlert),
@@ -70,6 +92,14 @@ function transformToApi(settings: Settings): Partial<ApiSettings> {
     phoneCountryCode: settings.phoneCountryCode || '+213',
     storePhone: settings.storePhone || null,
     storeAddress: settings.storeAddress || null,
+    showSiteName: settings.showSiteName,
+    siteTitle: settings.siteTitle || null,
+    siteDescription: settings.siteDescription || null,
+    facebookUrl: settings.facebookUrl || null,
+    instagramUrl: settings.instagramUrl || null,
+    tiktokUrl: settings.tiktokUrl || null,
+    mapLat: settings.mapLat,
+    mapLng: settings.mapLng,
     lowStockAlert: settings.stockAlerts.lowStock,
     outOfStockAlert: settings.stockAlerts.outOfStock,
     emailDailyReport: settings.stockAlerts.emailDaily,

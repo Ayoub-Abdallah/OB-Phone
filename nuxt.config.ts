@@ -13,20 +13,17 @@ export default defineNuxtConfig({
     '@nuxtjs/i18n',
   ],
 
-  // App metadata
+  // App metadata. Title and favicon are set dynamically in app.vue from the
+  // configurable branding (site title + uploaded favicon), so they are not
+  // hard-coded here.
   app: {
     head: {
-      title: 'Atlas Inventory',
-      titleTemplate: '%s | Atlas Inventory',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'Système de gestion d\'inventaire professionnel' },
-        { name: 'theme-color', content: '#4F46E5' },
+        { name: 'theme-color', content: '#004890' },
       ],
       link: [
-        { rel: 'icon', type: 'image/x-icon', href: '/branding/favicon.ico' },
-        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/branding/favicon-32.png' },
         { rel: 'apple-touch-icon', href: '/branding/apple-touch-icon.png' },
         { rel: 'manifest', href: '/manifest.json' },
         // Fonts (Tajawal, Space Grotesk, DM Sans) are self-hosted by

@@ -274,6 +274,8 @@ export const mediaAssets = sqliteTable('media_assets', {
     .default('image'),
   pathname: text('pathname').notNull(), // blob object key
   url: text('url').notNull(), // public path, e.g. /media/products/xxx/file.webp
+  thumbPathname: text('thumb_pathname'), // small variant for cards/rails
+  thumbUrl: text('thumb_url'),
   filename: text('filename').notNull(),
   mimeType: text('mime_type'),
   size: integer('size'),
@@ -882,6 +884,37 @@ export const settings = sqliteTable('settings', {
   phoneCountryCode: text('phone_country_code').default('+213'), // for wa.me links
   storePhone: text('store_phone'), // shop contact shown on the storefront
   storeAddress: text('store_address'),
+  // Branding (logo + derived assets live in media storage)
+  logoUrl: text('logo_url'),
+  faviconUrl: text('favicon_url'),
+  ogImageUrl: text('og_image_url'),
+  showSiteName: integer('show_site_name', { mode: 'boolean' }).default(true),
+  siteTitle: text('site_title'), // browser tab title; falls back to businessName
+  siteDescription: text('site_description'), // default meta description
+  facebookUrl: text('facebook_url'),
+  instagramUrl: text('instagram_url'),
+  tiktokUrl: text('tiktok_url'),
+  mapLat: real('map_lat'), // shop location pin
+  mapLng: real('map_lng'),
+  // Hero banner
+  bannerEnabled: integer('banner_enabled', { mode: 'boolean' }).default(false),
+  bannerMode: text('banner_mode', { enum: ['single', 'slideshow'] }).default('slideshow'),
+  bannerInterval: integer('banner_interval').default(6000), // ms between slides
+  bannerOverlayOpacity: integer('banner_overlay_opacity').default(45), // 0-100 scrim
+  // Landing content (admin-managed lists)
+  partners: text('partners', { mode: 'json' }), // [{ name, imageUrl }]
+  testimonials: text('testimonials', { mode: 'json' }), // [{ name, text, rating }]
+  dealsEnabled: integer('deals_enabled', { mode: 'boolean' }).default(false),
+  dealsTitle: text('deals_title'),
+  dealsText: text('deals_text'),
+  dealsUrl: text('deals_url'),
+  // Cloudflare R2 credentials (secret stored AES-GCM encrypted, never echoed)
+  r2AccountId: text('r2_account_id'),
+  r2AccessKeyId: text('r2_access_key_id'),
+  r2SecretEnc: text('r2_secret_enc'),
+  r2Bucket: text('r2_bucket'),
+  r2Endpoint: text('r2_endpoint'),
+  r2PublicUrl: text('r2_public_url'),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).$defaultFn(
     () => new Date()
   ),
@@ -889,6 +922,35 @@ export const settings = sqliteTable('settings', {
 
 export type Settings = typeof settings.$inferSelect;
 export type NewSettings = typeof settings.$inferInsert;
+
+// ============================================================================
+// BANNER SLIDES
+// Hero banner content for the landing page. In "slideshow" mode each slide
+// carries its own image + text; in "single" mode the first slide's image is
+// the fixed cover and every slide's text set rotates over it.
+// ============================================================================
+export const bannerSlides = sqliteTable('banner_slides', {
+  id: text('id').primaryKey(),
+  imagePathname: text('image_pathname'), // media storage key
+  imageUrl: text('image_url'),
+  headline: text('headline'),
+  subheadline: text('subheadline'),
+  // 3x3 logical position grid: '<top|middle|bottom>-<start|center|end>'
+  // (legacy bare start/center/end map to the middle row; RTL mirrors)
+  textPosition: text('text_position').default('middle-center'),
+  cta1Label: text('cta1_label'),
+  cta1Url: text('cta1_url').default('/shop'),
+  cta2Label: text('cta2_label'),
+  cta2Url: text('cta2_url'),
+  cta2External: integer('cta2_external', { mode: 'boolean' }).default(false),
+  sortOrder: integer('sort_order').default(0),
+  active: integer('active', { mode: 'boolean' }).default(true),
+  createdAt: integer('created_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
+});
+
+export type BannerSlide = typeof bannerSlides.$inferSelect;
+export type NewBannerSlide = typeof bannerSlides.$inferInsert;
 
 // ============================================================================
 // ZAKAT SETTINGS

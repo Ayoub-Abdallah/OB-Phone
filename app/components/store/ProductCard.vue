@@ -13,7 +13,14 @@ interface CardProduct {
   category: { id: string; name: string; slug: string | null } | null;
 }
 
-const props = defineProps<{ product: CardProduct }>();
+const props = withDefaults(
+  defineProps<{
+    product: CardProduct;
+    /** First-row cards above the fold must not lazy-load (LCP) */
+    eager?: boolean;
+  }>(),
+  { eager: false }
+);
 
 const { t } = useI18n();
 const { formatPrice } = useShopPrice();
@@ -53,7 +60,8 @@ function addToCart() {
           v-if="product.image"
           :src="product.image.url"
           :alt="product.image.alt || product.name"
-          loading="lazy"
+          :loading="eager ? undefined : 'lazy'"
+          :fetchpriority="eager ? 'high' : undefined"
           decoding="async"
           class="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.05]"
           :class="!product.inStock ? 'opacity-50 saturate-50' : ''"
@@ -83,7 +91,7 @@ function addToCart() {
 
       <!-- Text -->
       <div class="mt-3 px-1">
-        <p v-if="product.brand" class="text-xs font-medium uppercase tracking-wide text-gray-400">
+        <p v-if="product.brand" class="text-xs font-medium uppercase tracking-wide text-gray-500">
           {{ product.brand }}
         </p>
         <h3 class="mt-0.5 line-clamp-2 text-sm font-medium leading-snug text-ink">

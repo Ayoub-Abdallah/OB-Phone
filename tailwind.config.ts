@@ -76,30 +76,44 @@ export default {
           border: '#E4E4E7', // gray-200
         },
         // ------------------------------------------------------------------
-        // Storefront design tokens (landing + shop surfaces)
-        // Ink on cool white, one cobalt accent, rotating pastel tiles.
+        // Storefront design tokens: derived from the OB Phone Bouïra logo
+        // (royal blue #004890 / #0060A8 + gold #F0C048 / #D8A830 on white).
+        // "cobalt" is the brand blue scale so every accent usage re-themes.
         // ------------------------------------------------------------------
-        ink: '#0E1420',
+        ink: '#0B1B2E', // blue-leaning near-black from the logo navy
         cobalt: {
-          50: '#EDF2FF',
-          100: '#DBE4FF',
-          200: '#B6C9FF',
-          300: '#8AA6FF',
-          400: '#5C7FFF',
-          500: '#3457FA',
-          600: '#2340E0',
-          700: '#1B32B4',
-          800: '#182B8F',
-          900: '#172670',
-          950: '#101A4D',
+          50: '#EDF4FB',
+          100: '#D8E8F7',
+          200: '#AFCFEF',
+          300: '#79AEE2',
+          400: '#3D88D0',
+          500: '#146BB8',
+          600: '#004890', // logo primary blue
+          700: '#003C78',
+          800: '#003060', // logo deep blue
+          900: '#002548',
+          950: '#001848', // logo navy
         },
+        gold: {
+          50: '#FCF8EB',
+          100: '#F9EFCE',
+          200: '#F5E49E',
+          300: '#F0D860', // logo light gold
+          400: '#F0C048', // logo bright gold
+          500: '#D8A830', // logo mid gold
+          600: '#B98A20',
+          700: '#A87818', // logo deep gold
+          800: '#7E5A12',
+          900: '#5C420E',
+        },
+        // Pastel product tiles tuned to the blue/gold identity
         tile: {
-          mist: '#EEF1F6',
-          blue: '#E7EEFB',
-          peach: '#FBEFE6',
-          mint: '#E9F4EC',
-          lilac: '#F2EDF9',
-          sand: '#F8F1E3',
+          mist: '#EFF3F8',
+          blue: '#E4EEF9',
+          sky: '#DBEAF8',
+          sand: '#FAF3DF',
+          cream: '#FBF6E9',
+          cloud: '#F2F6FB',
         },
       },
       fontFamily: {

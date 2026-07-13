@@ -78,6 +78,7 @@ export function toShopCard(p: ProductWithShopRelations): ShopProductCard {
     .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
   const { price, priceFrom } = productPrice(p);
   const stock = productStock(p);
+  const cover = images[0];
 
   return {
     id: p.id,
@@ -88,7 +89,10 @@ export function toShopCard(p: ProductWithShopRelations): ShopProductCard {
     priceFrom,
     inStock: stock > 0,
     stockQuantity: stock,
-    image: images[0] ? { url: images[0].url, alt: images[0].alt || p.name } : null,
+    // Cards render small: prefer the thumb variant when one exists
+    image: cover
+      ? { url: cover.thumbUrl || cover.url, alt: cover.alt || p.name }
+      : null,
     category: p.category
       ? { id: p.category.id, name: p.category.name, slug: p.category.slug }
       : null,

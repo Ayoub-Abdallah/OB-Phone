@@ -253,7 +253,7 @@ const pagesToShow = computed(() => {
           v-else-if="items.length"
           class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-4"
         >
-          <StoreProductCard v-for="item in items" :key="item.id" :product="item" />
+          <StoreProductCard v-for="(item, i) in items" :key="item.id" :product="item" :eager="i < 4" />
         </div>
 
         <!-- Empty state -->

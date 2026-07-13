@@ -308,6 +308,24 @@ export default defineEventHandler(async () => {
       FOREIGN KEY (customer_id) REFERENCES customers(id)
     )`,
 
+    `CREATE TABLE IF NOT EXISTS banner_slides (
+      id TEXT PRIMARY KEY,
+      image_pathname TEXT,
+      image_url TEXT,
+      headline TEXT,
+      subheadline TEXT,
+      text_position TEXT DEFAULT 'start',
+      cta1_label TEXT,
+      cta1_url TEXT DEFAULT '/shop',
+      cta2_label TEXT,
+      cta2_url TEXT,
+      cta2_external INTEGER DEFAULT 0,
+      sort_order INTEGER DEFAULT 0,
+      active INTEGER DEFAULT 1,
+      created_at INTEGER,
+      updated_at INTEGER
+    )`,
+
     `CREATE TABLE IF NOT EXISTS web_order_items (
       id TEXT PRIMARY KEY,
       order_id TEXT NOT NULL,
@@ -340,10 +358,43 @@ export default defineEventHandler(async () => {
     { table: 'products', column: 'related_products', ddl: 'related_products TEXT' },
     { table: 'products', column: 'published', ddl: 'published INTEGER DEFAULT 0' },
     { table: 'products', column: 'published_at', ddl: 'published_at INTEGER' },
+    { table: 'media_assets', column: 'thumb_pathname', ddl: 'thumb_pathname TEXT' },
+    { table: 'media_assets', column: 'thumb_url', ddl: 'thumb_url TEXT' },
     { table: 'settings', column: 'site_url', ddl: 'site_url TEXT' },
     { table: 'settings', column: 'phone_country_code', ddl: "phone_country_code TEXT DEFAULT '+213'" },
     { table: 'settings', column: 'store_phone', ddl: 'store_phone TEXT' },
     { table: 'settings', column: 'store_address', ddl: 'store_address TEXT' },
+    // Branding
+    { table: 'settings', column: 'logo_url', ddl: 'logo_url TEXT' },
+    { table: 'settings', column: 'site_title', ddl: 'site_title TEXT' },
+    { table: 'settings', column: 'site_description', ddl: 'site_description TEXT' },
+    { table: 'settings', column: 'facebook_url', ddl: 'facebook_url TEXT' },
+    { table: 'settings', column: 'instagram_url', ddl: 'instagram_url TEXT' },
+    { table: 'settings', column: 'tiktok_url', ddl: 'tiktok_url TEXT' },
+    { table: 'settings', column: 'map_lat', ddl: 'map_lat REAL' },
+    { table: 'settings', column: 'map_lng', ddl: 'map_lng REAL' },
+    { table: 'settings', column: 'favicon_url', ddl: 'favicon_url TEXT' },
+    { table: 'settings', column: 'og_image_url', ddl: 'og_image_url TEXT' },
+    { table: 'settings', column: 'show_site_name', ddl: 'show_site_name INTEGER DEFAULT 1' },
+    // Banner
+    { table: 'settings', column: 'banner_enabled', ddl: 'banner_enabled INTEGER DEFAULT 0' },
+    { table: 'settings', column: 'banner_mode', ddl: "banner_mode TEXT DEFAULT 'slideshow'" },
+    { table: 'settings', column: 'banner_interval', ddl: 'banner_interval INTEGER DEFAULT 6000' },
+    { table: 'settings', column: 'banner_overlay_opacity', ddl: 'banner_overlay_opacity INTEGER DEFAULT 45' },
+    // Landing content
+    { table: 'settings', column: 'partners', ddl: 'partners TEXT' },
+    { table: 'settings', column: 'testimonials', ddl: 'testimonials TEXT' },
+    { table: 'settings', column: 'deals_enabled', ddl: 'deals_enabled INTEGER DEFAULT 0' },
+    { table: 'settings', column: 'deals_title', ddl: 'deals_title TEXT' },
+    { table: 'settings', column: 'deals_text', ddl: 'deals_text TEXT' },
+    { table: 'settings', column: 'deals_url', ddl: 'deals_url TEXT' },
+    // Cloudflare R2 credentials
+    { table: 'settings', column: 'r2_account_id', ddl: 'r2_account_id TEXT' },
+    { table: 'settings', column: 'r2_access_key_id', ddl: 'r2_access_key_id TEXT' },
+    { table: 'settings', column: 'r2_secret_enc', ddl: 'r2_secret_enc TEXT' },
+    { table: 'settings', column: 'r2_bucket', ddl: 'r2_bucket TEXT' },
+    { table: 'settings', column: 'r2_endpoint', ddl: 'r2_endpoint TEXT' },
+    { table: 'settings', column: 'r2_public_url', ddl: 'r2_public_url TEXT' },
   ];
 
   for (const { table, column, ddl } of addColumns) {

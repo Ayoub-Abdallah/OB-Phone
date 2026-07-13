@@ -14,6 +14,15 @@ const settings = ref<{
   language: 'fr' | 'en' | 'ar';
   theme: 'default' | 'dark-grey' | 'professional-blue' | 'elegant-purple' | 'soft-green';
   invoiceTemplate: string | null;
+  siteUrl: string;
+  phoneCountryCode: string;
+  storePhone: string;
+  storeAddress: string;
+  mapLat: number | null;
+  mapLng: number | null;
+  facebookUrl: string;
+  instagramUrl: string;
+  tiktokUrl: string;
   stockAlerts: {
     lowStock: boolean;
     outOfStock: boolean;
@@ -154,6 +163,9 @@ const ui = {
 
     <div class="grid gap-6 lg:grid-cols-12">
       <div v-if="settings" class="lg:col-span-8 space-y-6">
+        <!-- Branding: logo, site name visibility, banner & storage managers -->
+        <AdminBrandingCard />
+
         <!-- General Configuration -->
         <div :class="ui.card">
           <div :class="ui.cardHeader">
@@ -253,6 +265,48 @@ const ui = {
                   :class="ui.input"
                   :placeholder="t('settings.storefront.storeAddressPlaceholder')"
                 />
+              </div>
+
+              <!-- Visual location picker: click/drag the pin, expand, or search -->
+              <div class="sm:col-span-2">
+                <label :class="ui.label">{{ t('settings.storefront.mapPin') }}</label>
+                <p class="mb-2 text-xs text-gray-400">{{ t('settings.storefront.mapHelp') }}</p>
+                <AdminLocationField
+                  v-model:lat="settings.mapLat"
+                  v-model:lng="settings.mapLng"
+                />
+              </div>
+
+              <div>
+                <label :class="ui.label">Facebook</label>
+                <input
+                  v-model="settings.facebookUrl"
+                  type="url"
+                  :class="ui.input"
+                  placeholder="https://facebook.com/…"
+                  dir="ltr"
+                />
+              </div>
+              <div>
+                <label :class="ui.label">Instagram</label>
+                <input
+                  v-model="settings.instagramUrl"
+                  type="url"
+                  :class="ui.input"
+                  placeholder="https://instagram.com/…"
+                  dir="ltr"
+                />
+              </div>
+              <div class="sm:col-span-2">
+                <label :class="ui.label">TikTok</label>
+                <input
+                  v-model="settings.tiktokUrl"
+                  type="url"
+                  :class="ui.input"
+                  placeholder="https://tiktok.com/@…"
+                  dir="ltr"
+                />
+                <p class="mt-1 text-xs text-gray-400">{{ t('settings.storefront.socialHelp') }}</p>
               </div>
             </div>
           </div>

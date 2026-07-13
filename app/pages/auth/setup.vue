@@ -4,6 +4,7 @@ definePageMeta({
 });
 
 const { setup } = useAuth();
+const { settings: brandSettings } = useSettings();
 const router = useRouter();
 
 // If setup is not needed, redirect to login
@@ -51,7 +52,9 @@ async function handleSubmit() {
 
   try {
     await setup(form.email, form.password, form.name);
-    await router.push('/admin');
+    // Full navigation: crossing the auth->admin layout boundary via SPA
+    // nav wedges the root Suspense; a document load also refreshes session
+    window.location.href = '/admin';
   } catch (e: unknown) {
     const err = e as { data?: { message?: string } };
     error.value = err.data?.message || 'Failed to create account';
@@ -70,7 +73,7 @@ async function handleSubmit() {
             class="inline-flex items-center justify-center w-[180px] rounded-lg mb-[50px]"
           >
             <!-- <Icon name="lucide:package" class="w-6 h-6 text-primary-600" /> -->
-            <img src="/branding/logo-small.webp" />
+            <img :src="brandSettings?.logoUrl || '/branding/logo-small.webp'" alt="" class="max-h-14 w-auto" />
           </div>
           <h1 class="text-2xl font-bold text-gray-900">Welcome to Atlas Inventory</h1>
           <p class="text-sm text-gray-500 mt-2">
