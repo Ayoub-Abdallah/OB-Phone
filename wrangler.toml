@@ -16,7 +16,7 @@ pages_build_output_dir = "dist"
 # database_name must match the name of the database in your Cloudflare account.
 [[d1_databases]]
 binding = "DB"
-database_name = "ob-phone-db"
+database_name = "aquamon"
 database_id = "47c2b309-02a9-4350-a269-90c166a0323d"
 
 # KV for caching and sessions

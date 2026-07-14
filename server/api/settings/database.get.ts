@@ -28,16 +28,19 @@ export default defineEventHandler(async () => {
     products: null,
   };
 
+  // The binding driver maps rows to objects, the HTTP (proxy) driver returns
+  // them positionally — read the single count either way.
+  const countOf = (row: unknown): number =>
+    Array.isArray(row) ? Number(row[0] ?? 0) : Number((row as { n?: number })?.n ?? 0);
+
   try {
     const db = useDB();
-    const [tables] = await db.all<{ n: number }>(
+    const [tables] = await db.all(
       sql`SELECT COUNT(*) AS n FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf%'`
     );
-    const [products] = await db.all<{ n: number }>(
-      sql`SELECT COUNT(*) AS n FROM products`
-    );
-    status.tables = Number(tables?.n ?? 0);
-    status.products = Number(products?.n ?? 0);
+    const [products] = await db.all(sql`SELECT COUNT(*) AS n FROM products`);
+    status.tables = countOf(tables);
+    status.products = countOf(products);
     status.reachable = true;
   } catch (e: any) {
     status.error = String(e?.message || e);
