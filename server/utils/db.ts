@@ -34,7 +34,12 @@ export function useDB() {
       // The proxy driver wants positional rows, not objects. JSON preserves
       // column order, so the values line up with the SELECT list.
       const rows = results.map((row) => Object.values(row));
-      return { rows: method === 'get' ? (rows[0] ?? []) : rows };
+
+      // "get" must yield undefined when nothing matched. Drizzle only treats a
+      // falsy value as "no row" (`if (!row) return undefined`), so an empty
+      // array would be mapped into a phantom object with undefined fields and
+      // every `findFirst`/`.get()` existence check would wrongly succeed.
+      return { rows: method === 'get' ? rows[0] : rows } as { rows: unknown[] };
     },
     { schema }
   ) as unknown as ReturnType<typeof drizzleD1<typeof schema>>;
