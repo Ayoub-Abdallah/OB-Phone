@@ -102,7 +102,11 @@ export default defineEventHandler(async (event) => {
   // ============================================================================
   // ADMIN-ONLY ROUTES
   // ============================================================================
-  const adminOnlyPaths = ['/api/users', '/api/settings/storage'];
+  const adminOnlyPaths = [
+    '/api/users',
+    '/api/settings/storage',
+    '/api/settings/database',
+  ];
 
   const isAdminRoute = adminOnlyPaths.some((adminPath) =>
     path.startsWith(adminPath)

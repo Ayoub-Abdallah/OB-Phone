@@ -928,7 +928,9 @@
       "siteDescriptionPlaceholder": "هواتف وإكسسوارات وتصليح احترافي في البويرة.",
       "siteDescriptionHelp": "الوصف الافتراضي لمحركات البحث والروابط المشاركة.",
       "saveText": "حفظ العنوان والوصف",
-      "textSaved": "تم حفظ العنوان والوصف"
+      "textSaved": "تم حفظ العنوان والوصف",
+      "databaseLink": "قاعدة البيانات (Cloudflare D1)",
+      "databaseLinkHelp": "حالة الاتصال وبيانات الاعتماد"
     },
     "banner": {
       "title": "بانر الواجهة",
@@ -1039,6 +1041,38 @@
       "expand": "تكبير",
       "popupTitle": "حدّد موقع محلك",
       "done": "تم"
+    },
+    "database": {
+      "title": "قاعدة البيانات (Cloudflare D1)",
+      "subtitle": "‏Cloudflare D1 هي SQLite. كل بيانات المتجر تُخزَّن فيها.",
+      "current": "الاتصال النشط",
+      "connected": "متصلة",
+      "unreachable": "غير متاحة",
+      "driverHttp": "‏D1 بعيدة عبر HTTP",
+      "driverBinding": "ارتباط منصة Cloudflare",
+      "driverHttpHelp": "يصل التطبيق إلى D1 عبر واجهة HTTP باستخدام متغيرات البيئة أدناه. يعمل على أي مستضيف بما في ذلك Vercel.",
+      "driverBindingHelp": "يستخدم التطبيق ارتباط Cloudflare: ملف SQLite محلي أثناء التطوير، أو قاعدة D1 المرتبطة على Cloudflare Pages. للاستضافة خارج Cloudflare (مثل Vercel) اضبط المتغيرات أدناه.",
+      "tables": "الجداول",
+      "products": "المنتجات",
+      "connectTitle": "اختبار اتصال D1",
+      "connectHelp": "تحقق من بيانات الاعتماد قبل تطبيقها. أنشئ الرمز في Cloudflare بصلاحية «D1 Edit».",
+      "accountId": "Account ID",
+      "databaseId": "Database ID",
+      "apiToken": "رمز API",
+      "apiTokenHelp": "لا يُخزَّن في قاعدة البيانات — انظر أدناه. Cloudflare ← My Profile ← API Tokens ← Create Token ← D1 Edit.",
+      "tokenPlaceholder": "الصق رمز API للاختبار",
+      "tokenInEnv": "•••••••• (مضبوط في البيئة)",
+      "test": "اختبار الاتصال",
+      "testOk": "تم الاتصال بـ D1.",
+      "testFailed": "فشل الاتصال",
+      "testDetail": "{tables} جدول، {products} منتج.",
+      "testEmpty": "قاعدة البيانات فارغة — استورد بياناتك أولاً",
+      "applyTitle": "تطبيق بيانات الاعتماد",
+      "applyHelp": "يجب أن تكون بيانات D1 متغيرات بيئة لا إعدادات: على التطبيق أن يعرف كيف يصل إلى قاعدة البيانات قبل أن يقرأ منها أي شيء. أضفها إلى مستضيفك (Vercel ← Settings ← Environment Variables) أو إلى .env محلياً ثم أعد النشر.",
+      "copy": "نسخ",
+      "copiedShort": "نُسخ",
+      "copied": "تم نسخ متغيرات البيئة",
+      "copyFailed": "تعذّر النسخ"
     }
   },
   "notifications": {

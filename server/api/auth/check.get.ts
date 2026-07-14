@@ -5,6 +5,10 @@ export default defineEventHandler(async () => {
   try {
     const db = useDB();
 
+    // An owner defined in the environment counts as an existing account, so a
+    // fresh database goes straight to login instead of the setup wizard.
+    await ensureOwnerUser();
+
     // Check if any users exist in the database
     const [result] = await db.select({ count: count() }).from(users);
     const hasUsers = result.count > 0;

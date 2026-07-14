@@ -12,6 +12,14 @@ export default defineEventHandler(async (event) => {
     });
   }
 
+  // The env-defined owner can always sign in: create or re-sync it before
+  // authenticating, so a fresh database or a locked-out account still works.
+  if (
+    body.email.toLowerCase().trim() === process.env.OWNER_EMAIL?.toLowerCase().trim()
+  ) {
+    await ensureOwnerUser();
+  }
+
   // Find user by email
   const user = await db
     .select()

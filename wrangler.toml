@@ -1,18 +1,23 @@
 # Cloudflare Pages Configuration for NuxtHub
 # This app uses NuxtHub and should be deployed via Pages, not Workers
+#
+# Only needed when deploying to Cloudflare Pages. On Vercel (or any non-
+# Cloudflare host) the app talks to the same D1 database over its HTTP API
+# instead — see CLOUDFLARE_D1_* in .env.example.
 
-name = "atlas-inventory"
+name = "ob-phone"
 compatibility_date = "2025-07-15"
 compatibility_flags = ["nodejs_compat"]
 
 # Build output directory for Pages
 pages_build_output_dir = "dist"
 
-# D1 Database for application data
+# D1 Database (SQLite) for application data
+# database_name must match the name of the database in your Cloudflare account.
 [[d1_databases]]
 binding = "DB"
-database_name = "atlas-inventory-db"
-database_id = "5e4b4d66-726b-48f6-8ee7-796fe6abfae6"
+database_name = "ob-phone-db"
+database_id = "47c2b309-02a9-4350-a269-90c166a0323d"
 
 # KV for caching and sessions
 [[kv_namespaces]]

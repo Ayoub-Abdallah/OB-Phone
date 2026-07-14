@@ -320,3 +320,41 @@ Design tokens (Tailwind):
   `min-w-0 flex-1` on the text field; verified no horizontal page overflow
   even with a 160-char testimonial. Same `narrowClass` pattern applied to the
   banner CTA selects.
+
+## Database: Cloudflare D1 (SQLite) and running off Cloudflare
+
+- **The database is SQLite.** Cloudflare D1 *is* SQLite: `drizzle-orm/d1`,
+  `sqliteTable` schema, `[[d1_databases]]` binding, and the local dev file
+  reports as `SQLite 3.x database`.
+- The app now reaches D1 **two ways, picked automatically** (`server/utils/db.ts`):
+  1. **HTTP** — when `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_D1_DATABASE_ID` /
+     `CLOUDFLARE_API_TOKEN` are set. Plain HTTPS against D1's REST API via
+     drizzle's `sqlite-proxy`, so it runs on **any host including Vercel**.
+  2. **Binding** — otherwise. The Cloudflare platform binding: the local
+     SQLite file in `nuxt dev`, or the bound D1 database on Cloudflare Pages.
+  Setting the env vars switches the whole app onto remote D1 with **no query
+  code changes**. The raw `prepare()` calls in `/api/__migrate` go through the
+  same abstraction (`useRawDB()`).
+- **D1 credentials must be environment variables, not settings rows** — the
+  app has to know how to reach the database *before* it can read anything out
+  of it. `/admin/settings/database` therefore shows live connection status,
+  *tests* credentials against the real D1 API, and hands back a copy-paste env
+  block; it deliberately does not persist the token. (R2 credentials *can*
+  live in settings, because media is not needed to read settings.)
+- Media on a non-Cloudflare host works through the existing R2 S3 driver
+  (aws4fetch, no bindings). The blob fallback now fails with an explicit
+  message instead of an opaque "hubBlob is not defined".
+- `migrations/d1-initial-import.sql` is a full schema + data export of the
+  development database (29 tables, 9 indexes, every row), with the automated
+  test admin removed and its foreign-key references nulled out first.
+
+## Owner account from the environment
+
+- `OWNER_EMAIL` / `OWNER_PASSWORD` (+ optional `OWNER_NAME`) define an account
+  that can **always sign in as admin**: created if missing, re-promoted and
+  re-activated if changed, and its password re-hashed whenever the env value
+  changes (`server/utils/owner.ts`, called from login, `/api/auth/check` and
+  `/api/__migrate`). It is the recovery hatch for a locked-out shop.
+- The credentials live only in `.env` (gitignored) and the host's environment
+  variables — never in the repository. Anyone holding them owns the admin
+  panel, so the password should be long and random.

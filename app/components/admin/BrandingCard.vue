@@ -298,6 +298,16 @@ async function toggleShowName() {
             <p class="text-xs text-gray-500">{{ t('settings.branding.storageLinkHelp') }}</p>
           </div>
         </NuxtLink>
+        <NuxtLink
+          to="/admin/settings/database"
+          class="flex items-center gap-3 rounded-xl border border-gray-100 px-4 py-3 transition-colors hover:border-primary-200 hover:bg-primary-50/40 sm:col-span-2"
+        >
+          <Icon name="lucide:database" class="h-5 w-5 text-primary-600" />
+          <div>
+            <p class="text-sm font-medium text-gray-900">{{ t('settings.branding.databaseLink') }}</p>
+            <p class="text-xs text-gray-500">{{ t('settings.branding.databaseLinkHelp') }}</p>
+          </div>
+        </NuxtLink>
       </div>
     </div>
   </div>

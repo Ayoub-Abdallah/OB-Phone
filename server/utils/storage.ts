@@ -82,6 +82,23 @@ export async function resolveStorageConfig(): Promise<StorageConfig> {
   return config;
 }
 
+/**
+ * The NuxtHub blob binding only exists inside the Cloudflare runtime. On any
+ * other host (Vercel, Node) R2 credentials must be configured, otherwise
+ * there is nowhere to put the file — say so plainly instead of throwing an
+ * opaque "hubBlob is not defined".
+ */
+function requireBlob() {
+  if (typeof hubBlob !== 'function') {
+    throw createError({
+      statusCode: 500,
+      message:
+        'No media storage available: this host has no Cloudflare blob binding. Configure Cloudflare R2 credentials in Settings → Storage.',
+    });
+  }
+  return hubBlob();
+}
+
 function s3Client(config: StorageConfig): AwsClient {
   return new AwsClient({
     accessKeyId: config.accessKeyId!,
@@ -115,7 +132,7 @@ export async function storagePut(
     }
     return;
   }
-  await hubBlob().put(pathname, data instanceof Blob ? data : new Blob([data], { type: contentType }), {
+  await requireBlob().put(pathname, data instanceof Blob ? data : new Blob([data], { type: contentType }), {
     contentType,
     addRandomSuffix: false,
   });
@@ -137,7 +154,7 @@ export async function storageGet(
       contentType: res.headers.get('content-type') || 'application/octet-stream',
     };
   }
-  const blob = await hubBlob().get(pathname);
+  const blob = await requireBlob().get(pathname);
   if (!blob) return null;
   // A web ReadableStream: h3 streams it as-is (a raw ArrayBuffer would be
   // JSON-serialized into "{}")
@@ -158,7 +175,7 @@ export async function storageDelete(
     }
     return;
   }
-  await hubBlob().del(pathname);
+  await requireBlob().del(pathname);
 }
 
 /**

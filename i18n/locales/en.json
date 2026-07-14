@@ -928,7 +928,9 @@
       "siteDescriptionPlaceholder": "Phones, accessories and expert repairs in Bouïra.",
       "siteDescriptionHelp": "Default description for search engines and shared links.",
       "saveText": "Save title & description",
-      "textSaved": "Title and description saved"
+      "textSaved": "Title and description saved",
+      "databaseLink": "Database (Cloudflare D1)",
+      "databaseLinkHelp": "Connection status and credentials"
     },
     "banner": {
       "title": "Hero banner",
@@ -1039,6 +1041,38 @@
       "expand": "Expand",
       "popupTitle": "Pin your shop location",
       "done": "Done"
+    },
+    "database": {
+      "title": "Database (Cloudflare D1)",
+      "subtitle": "Cloudflare D1 is SQLite. This is where all shop data lives.",
+      "current": "Active connection",
+      "connected": "Connected",
+      "unreachable": "Unreachable",
+      "driverHttp": "Remote D1 over HTTP",
+      "driverBinding": "Cloudflare platform binding",
+      "driverHttpHelp": "The app reaches D1 over its HTTP API using the environment variables below. This works on any host, including Vercel.",
+      "driverBindingHelp": "The app is using the Cloudflare platform binding: the local SQLite file in development, or the bound D1 database on Cloudflare Pages. To run off Cloudflare (e.g. Vercel), set the environment variables below.",
+      "tables": "Tables",
+      "products": "Products",
+      "connectTitle": "Test a D1 connection",
+      "connectHelp": "Check credentials before applying them. Create the API token in Cloudflare with the “D1 Edit” permission.",
+      "accountId": "Account ID",
+      "databaseId": "Database ID",
+      "apiToken": "API token",
+      "apiTokenHelp": "Never stored in the database — see below. Cloudflare → My Profile → API Tokens → Create Token → D1 Edit.",
+      "tokenPlaceholder": "Paste the API token to test",
+      "tokenInEnv": "•••••••• (set in the environment)",
+      "test": "Test connection",
+      "testOk": "Connected to D1.",
+      "testFailed": "Connection failed",
+      "testDetail": "{tables} tables, {products} products.",
+      "testEmpty": "the database is empty — import your data first",
+      "applyTitle": "Apply these credentials",
+      "applyHelp": "D1 credentials must be environment variables, not settings: the app has to know how to reach the database before it can read anything out of it. Add these to your host (Vercel → Settings → Environment Variables) or to .env locally, then redeploy.",
+      "copy": "Copy",
+      "copiedShort": "Copied",
+      "copied": "Environment variables copied",
+      "copyFailed": "Could not copy"
     }
   },
   "notifications": {

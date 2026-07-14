@@ -928,7 +928,9 @@
       "siteDescriptionPlaceholder": "Téléphones, accessoires et réparations expertes à Bouïra.",
       "siteDescriptionHelp": "Description par défaut pour les moteurs de recherche et les liens partagés.",
       "saveText": "Enregistrer titre et description",
-      "textSaved": "Titre et description enregistrés"
+      "textSaved": "Titre et description enregistrés",
+      "databaseLink": "Base de données (Cloudflare D1)",
+      "databaseLinkHelp": "État de la connexion et identifiants"
     },
     "banner": {
       "title": "Bannière d'accueil",
@@ -1039,6 +1041,38 @@
       "expand": "Agrandir",
       "popupTitle": "Placez l'emplacement de votre magasin",
       "done": "Terminé"
+    },
+    "database": {
+      "title": "Base de données (Cloudflare D1)",
+      "subtitle": "Cloudflare D1 est du SQLite. Toutes les données de la boutique y résident.",
+      "current": "Connexion active",
+      "connected": "Connectée",
+      "unreachable": "Injoignable",
+      "driverHttp": "D1 distante via HTTP",
+      "driverBinding": "Liaison plateforme Cloudflare",
+      "driverHttpHelp": "L'application accède à D1 via son API HTTP grâce aux variables d'environnement ci-dessous. Cela fonctionne sur n'importe quel hébergeur, y compris Vercel.",
+      "driverBindingHelp": "L'application utilise la liaison Cloudflare : le fichier SQLite local en développement, ou la base D1 liée sur Cloudflare Pages. Pour héberger ailleurs (ex. Vercel), définissez les variables ci-dessous.",
+      "tables": "Tables",
+      "products": "Produits",
+      "connectTitle": "Tester une connexion D1",
+      "connectHelp": "Vérifiez les identifiants avant de les appliquer. Créez le jeton API dans Cloudflare avec la permission « D1 Edit ».",
+      "accountId": "Account ID",
+      "databaseId": "Database ID",
+      "apiToken": "Jeton API",
+      "apiTokenHelp": "Jamais stocké en base — voir ci-dessous. Cloudflare → My Profile → API Tokens → Create Token → D1 Edit.",
+      "tokenPlaceholder": "Collez le jeton API à tester",
+      "tokenInEnv": "•••••••• (défini dans l'environnement)",
+      "test": "Tester la connexion",
+      "testOk": "Connecté à D1.",
+      "testFailed": "Échec de la connexion",
+      "testDetail": "{tables} tables, {products} produits.",
+      "testEmpty": "la base est vide — importez d'abord vos données",
+      "applyTitle": "Appliquer ces identifiants",
+      "applyHelp": "Les identifiants D1 doivent être des variables d'environnement, pas des réglages : l'application doit savoir joindre la base avant de pouvoir y lire quoi que ce soit. Ajoutez-les à votre hébergeur (Vercel → Settings → Environment Variables) ou au .env local, puis redéployez.",
+      "copy": "Copier",
+      "copiedShort": "Copié",
+      "copied": "Variables d'environnement copiées",
+      "copyFailed": "Impossible de copier"
     }
   },
   "notifications": {

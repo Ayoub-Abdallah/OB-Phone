@@ -2,7 +2,8 @@ import { slugify } from '../utils/slug';
 
 // Migration endpoint to create database tables
 export default defineEventHandler(async () => {
-  const db = hubDatabase();
+  // Works against the Cloudflare binding or remote D1 over HTTP
+  const db = useRawDB();
   
   // Create all tables
   const migrations = [
@@ -455,6 +456,9 @@ export default defineEventHandler(async () => {
   // Insert default settings
   await db.prepare(`INSERT OR IGNORE INTO settings (id) VALUES (1)`).run();
   await db.prepare(`INSERT OR IGNORE INTO zakat_settings (id) VALUES (1)`).run();
+
+  // Create/refresh the owner account defined in the environment
+  await ensureOwnerUser();
 
   return {
     success: true,
