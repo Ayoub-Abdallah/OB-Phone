@@ -1,8 +1,0 @@
-User-Agent: *
-Disallow: /admin
-Disallow: /auth
-Disallow: /cart
-Disallow: /checkout
-Disallow: /order/
-
-Sitemap: /sitemap.xml

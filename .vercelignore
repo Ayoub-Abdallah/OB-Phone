@@ -1,3 +1,19 @@
-# This project is designed for Cloudflare Pages deployment
-# Use: npm run deploy:cf
-*
+# Cloudflare-specific files not needed on Vercel
+.wrangler/
+wrangler.toml
+wrangler.toml.example
+CLOUDFLARE_SETUP.md
+
+# Build artifacts & local data
+.output/
+.data/
+.nuxt/
+dist/
+
+# Windows scripts
+*.bat
+*.ps1
+
+# Misc
+.cfignore
+.env.example
