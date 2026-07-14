@@ -59,6 +59,9 @@ export async function resolveStorageConfig(): Promise<StorageConfig> {
   }
   if (!secretAccessKey) secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
 
+  const publicUrl =
+    (row?.r2PublicUrl || process.env.R2_PUBLIC_URL)?.replace(/\/+$/, '') || null;
+
   let config: StorageConfig;
   if (accessKeyId && secretAccessKey && bucket && (accountId || row?.r2Endpoint)) {
     const endpoint = normalizeEndpoint(
@@ -72,10 +75,10 @@ export async function resolveStorageConfig(): Promise<StorageConfig> {
       secretAccessKey,
       bucket,
       endpoint,
-      publicUrl: row?.r2PublicUrl?.replace(/\/+$/, '') || null,
+      publicUrl,
     };
   } else {
-    config = { driver: 'blob', publicUrl: row?.r2PublicUrl?.replace(/\/+$/, '') || null };
+    config = { driver: 'blob', publicUrl };
   }
 
   cached = { config, at: Date.now() };

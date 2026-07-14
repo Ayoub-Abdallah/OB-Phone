@@ -22,10 +22,26 @@ export function activeDbDriver(): 'http' | 'binding' {
   return d1HttpConfig() ? 'http' : 'binding';
 }
 
+/**
+ * The Cloudflare D1 binding, or a clear explanation of why there isn't one.
+ * `typeof` on an undeclared identifier is safe, so this also covers builds
+ * where NuxtHub is not loaded at all (Vercel, plain Node).
+ */
+function requireBinding() {
+  if (typeof hubDatabase !== 'function') {
+    throw createError({
+      statusCode: 500,
+      message:
+        'No database available: this host has no Cloudflare D1 binding. Set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_D1_DATABASE_ID and CLOUDFLARE_API_TOKEN to reach D1 over HTTP.',
+    });
+  }
+  return hubDatabase();
+}
+
 export function useDB() {
   const config = d1HttpConfig();
   if (!config) {
-    return drizzleD1(hubDatabase(), { schema });
+    return drizzleD1(requireBinding(), { schema });
   }
 
   return drizzleHttp(
@@ -52,7 +68,7 @@ export function useDB() {
  */
 export function useRawDB() {
   const config = d1HttpConfig();
-  return config ? d1HttpBinding(config) : hubDatabase();
+  return config ? d1HttpBinding(config) : requireBinding();
 }
 
 export const useDrizzle = useDB;

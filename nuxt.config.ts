@@ -1,10 +1,24 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+
+// NuxtHub provides the Cloudflare platform bindings (D1 + R2) and refuses to
+// build for anything other than a Cloudflare preset. It is therefore loaded
+// only when we are actually targeting Cloudflare — or running `nuxt dev`,
+// where it backs the local SQLite file and on-disk blob storage.
+//
+// On other hosts (Vercel) the app reaches the *same* Cloudflare D1 database
+// over its HTTP API and R2 over its S3 API, so no bindings are needed. See
+// CLOUDFLARE_D1_* in .env.example.
+const preset = process.env.NITRO_PRESET ?? '';
+const isVercel = !!process.env.VERCEL || preset.startsWith('vercel');
+const useCloudflareBindings = !isVercel && !['node-server', 'node', 'static'].includes(preset);
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
   modules: [
-    '@nuxthub/core', // Uses local SQLite in development
+    // Local SQLite + blob in dev, Cloudflare D1 + R2 bindings in production
+    ...(useCloudflareBindings ? ['@nuxthub/core'] : []),
     '@nuxt/fonts',
     '@nuxt/icon',
     '@nuxtjs/tailwindcss',
@@ -39,7 +53,7 @@ export default defineNuxtConfig({
     },
   },
 
-  // NuxtHub uses local SQLite in development mode
+  // Cloudflare bindings (ignored when NuxtHub is not loaded — see above)
   hub: {
     database: true,
     // Product images & technical PDFs: Cloudflare R2 in production,
