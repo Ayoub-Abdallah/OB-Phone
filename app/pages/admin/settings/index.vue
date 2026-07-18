@@ -4,8 +4,73 @@ const loading = ref(false);
 const seedLoading = ref(false);
 const clearLoading = ref(false);
 const { settings: fetchedSettings, updateSettings } = useSettings();
+const { isAdmin } = useAuth();
 
 const isDev = import.meta.dev;
+
+// ── Danger Zone / Reset state ─────────────────────────────────────────────
+const resetModal = ref<{
+  open: boolean;
+  target: 'sales' | 'orders' | 'all' | null;
+  loading: boolean;
+}>({
+  open: false,
+  target: null,
+  loading: false,
+});
+
+const toast = useToast();
+
+const RESET_CONFIG = {
+  sales: {
+    title: 'Reset All Sales',
+    description:
+      'This will permanently delete every sale record in the system — confirmed, draft, and cancelled — along with all associated payments, sale returns, and sale items. Stock levels will be recalculated from remaining inventory movements.',
+    phrase: 'reset sales',
+  },
+  orders: {
+    title: 'Reset All Web Orders',
+    description:
+      'This will permanently delete every web order placed through the storefront, including all order items. Note: any sales that were converted from orders will remain.',
+    phrase: 'reset orders',
+  },
+  all: {
+    title: 'Reset Entire Application',
+    description:
+      'This is the most destructive reset available. It will delete ALL sales, ALL web orders, and recalculate all inventory levels. Products, categories, suppliers, and user accounts are preserved. This cannot be undone.',
+    phrase: 'reset everything',
+  },
+} as const;
+
+function openResetModal(target: 'sales' | 'orders' | 'all') {
+  resetModal.value = { open: true, target, loading: false };
+}
+
+function closeResetModal() {
+  resetModal.value = { open: false, target: null, loading: false };
+}
+
+async function executeReset() {
+  if (!resetModal.value.target) return;
+  resetModal.value.loading = true;
+  try {
+    const result = await $fetch('/api/admin/reset', {
+      method: 'POST',
+      body: { target: resetModal.value.target },
+    });
+    toast.success(
+      'Reset completed',
+      (result as any).message || 'Data has been reset successfully'
+    );
+    closeResetModal();
+  } catch (e: any) {
+    toast.error(
+      'Reset failed',
+      e?.data?.message || e?.message || 'An unexpected error occurred'
+    );
+    resetModal.value.loading = false;
+  }
+}
 
 const settings = ref<{
   businessName: string;
@@ -61,8 +126,6 @@ watch(() => settings.value?.language, async (newLang, oldLang) => {
     }
   }
 });
-
-const toast = useToast();
 
 async function seedDatabase() {
   if (!isDev) return;
@@ -489,6 +552,7 @@ const ui = {
           </div>
         </div>
 
+        <!-- Developer Tools (dev only) -->
         <div
           v-if="isDev"
           :class="ui.card"
@@ -572,7 +636,115 @@ const ui = {
             </p>
           </div>
         </div>
+
+        <!-- ── Danger Zone (admin only, always visible) ──────────────────── -->
+        <div
+          v-if="isAdmin"
+          class="overflow-hidden rounded-lg border-2 border-red-200 bg-white shadow-sm"
+        >
+          <!-- Header -->
+          <div class="flex items-center justify-between border-b border-red-100 bg-gradient-to-r from-red-50 to-orange-50 px-4 py-3">
+            <div class="flex items-center gap-2">
+              <div class="flex h-6 w-6 items-center justify-center rounded-md bg-red-100">
+                <Icon name="lucide:shield-alert" class="h-3.5 w-3.5 text-red-600" />
+              </div>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-red-700">Danger Zone</h2>
+            </div>
+            <span class="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-600">
+              Admin Only
+            </span>
+          </div>
+
+          <!-- Warning banner -->
+          <div class="border-b border-red-100 bg-red-50/60 px-4 py-2.5">
+            <p class="text-xs text-red-600 leading-relaxed">
+              <Icon name="lucide:triangle-alert" class="inline-block h-3 w-3 mr-1 mb-0.5" />
+              These actions are <strong>irreversible</strong>. Each operation requires typing a confirmation phrase.
+            </p>
+          </div>
+
+          <!-- Reset actions -->
+          <div class="divide-y divide-red-50 p-1">
+
+            <!-- Reset Sales -->
+            <div class="flex items-center justify-between gap-3 px-3 py-3.5">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-orange-100">
+                  <Icon name="lucide:receipt" class="h-4 w-4 text-orange-600" />
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-gray-900">Reset Sales</p>
+                  <p class="text-xs text-gray-500 mt-0.5 truncate">Delete all sales &amp; recalculate stock</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="flex-shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 hover:border-red-300 transition-colors focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-1"
+                @click="openResetModal('sales')"
+              >
+                <Icon name="lucide:trash-2" class="h-3.5 w-3.5" />
+                Reset
+              </button>
+            </div>
+
+            <!-- Reset Orders -->
+            <div class="flex items-center justify-between gap-3 px-3 py-3.5">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-blue-100">
+                  <Icon name="lucide:shopping-cart" class="h-4 w-4 text-blue-600" />
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-gray-900">Reset Web Orders</p>
+                  <p class="text-xs text-gray-500 mt-0.5 truncate">Delete all storefront orders</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="flex-shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 hover:border-red-300 transition-colors focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-1"
+                @click="openResetModal('orders')"
+              >
+                <Icon name="lucide:trash-2" class="h-3.5 w-3.5" />
+                Reset
+              </button>
+            </div>
+
+            <!-- Reset Everything -->
+            <div class="flex items-center justify-between gap-3 rounded-b-lg bg-red-50/60 px-3 py-3.5">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-red-200">
+                  <Icon name="lucide:bomb" class="h-4 w-4 text-red-700" />
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-red-800">Reset Entire App</p>
+                  <p class="text-xs text-red-500 mt-0.5 truncate">Delete all sales &amp; orders</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="flex-shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-700 transition-colors focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-1 shadow-sm"
+                @click="openResetModal('all')"
+              >
+                <Icon name="lucide:bomb" class="h-3.5 w-3.5" />
+                Full Reset
+              </button>
+            </div>
+
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
+
+  <!-- ── Danger Zone Confirmation Modals ────────────────────────────────── -->
+  <AdminDangerConfirmModal
+    v-if="resetModal.target"
+    :open="resetModal.open"
+    :title="RESET_CONFIG[resetModal.target].title"
+    :description="RESET_CONFIG[resetModal.target].description"
+    :phrase="RESET_CONFIG[resetModal.target].phrase"
+    :loading="resetModal.loading"
+    @confirm="executeReset"
+    @close="closeResetModal"
+  />
 </template>

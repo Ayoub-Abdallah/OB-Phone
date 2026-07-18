@@ -5,6 +5,7 @@ definePageMeta({
 
 const { t } = useI18n();
 const toast = useToast();
+const { isAdmin } = useAuth();
 
 // Helper function to add toast (compatible with old code)
 const addToast = (options: { title: string; message?: string; type: 'success' | 'error' | 'warning' | 'info' }) => {
@@ -120,7 +121,55 @@ async function cleanupDrafts() {
   }
 }
 
-// Delete a single sale
+// ── Admin delete sale state ──────────────────────────────────────────────────
+const showDeleteModal = ref(false);
+const saleToDelete = ref<any>(null);
+/** null = modal not open yet; 'soft' | 'hard' = chosen mode */
+const deleteMode = ref<'soft' | 'hard'>('hard');
+const isDeleting = ref(false);
+
+function openDeleteModal(item: any) {
+  saleToDelete.value = item;
+  // Default: soft for confirmed, hard for draft/cancelled
+  deleteMode.value = item.status === 'confirmed' ? 'soft' : 'hard';
+  showDeleteModal.value = true;
+}
+
+function closeDeleteModal() {
+  showDeleteModal.value = false;
+  saleToDelete.value = null;
+}
+
+async function confirmDeleteSale() {
+  if (!saleToDelete.value) return;
+  isDeleting.value = true;
+  try {
+    const keepInCalc = deleteMode.value === 'soft';
+    await $fetch(`/api/sales/${saleToDelete.value.id}`, {
+      method: 'DELETE',
+      query: { keepInCalculations: keepInCalc },
+    });
+    addToast({
+      title: t('app.success'),
+      message: keepInCalc
+        ? 'Sale excluded from calculations'
+        : 'Sale deleted and stock restored',
+      type: 'success',
+    });
+    closeDeleteModal();
+    await refresh();
+  } catch (error: any) {
+    addToast({
+      title: t('errors.server_error'),
+      message: error.data?.message || error.message,
+      type: 'error',
+    });
+  } finally {
+    isDeleting.value = false;
+  }
+}
+
+// Legacy single-action delete (non-admin, drafts only) — kept for backward compat
 async function deleteSale(saleId: string) {
   if (!confirm(t('sales.confirm_delete'))) return;
   
@@ -339,7 +388,7 @@ const getStatusColor = (status: string) => {
       </template>
       
       <template #actions="{ item }">
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1">
           <UiButton
             variant="ghost"
             size="sm"
@@ -347,8 +396,21 @@ const getStatusColor = (status: string) => {
           >
             <Icon name="lucide:eye" class="h-4 w-4" />
           </UiButton>
+
+          <!-- Admin: delete any sale -->
+          <button
+            v-if="isAdmin && item.sourceType === 'product'"
+            type="button"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-400 hover:bg-red-50 hover:text-red-500 transition-colors"
+            title="Delete sale"
+            @click.stop="openDeleteModal(item)"
+          >
+            <Icon name="lucide:trash-2" class="h-4 w-4" />
+          </button>
+
+          <!-- Non-admin: only drafts -->
           <UiButton 
-            v-if="item.sourceType === 'product' && item.status === 'draft'" 
+            v-else-if="!isAdmin && item.sourceType === 'product' && item.status === 'draft'" 
             variant="ghost" 
             size="sm"
             @click="deleteSale(item.id)"
@@ -359,4 +421,142 @@ const getStatusColor = (status: string) => {
       </template>
     </UiDataTable>
   </div>
+
+  <!-- ─────────────────────────────────────────────────────────────────────────
+       Admin Delete Sale Modal
+       ───────────────────────────────────────────────────────────────────────── -->
+  <Teleport to="body">
+    <Transition name="sale-delete-modal">
+      <div
+        v-if="showDeleteModal && saleToDelete"
+        class="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-sale-modal-title"
+      >
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" @click="closeDeleteModal" />
+
+        <!-- Panel -->
+        <div class="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/10">
+          <div class="h-1.5 w-full bg-gradient-to-r from-red-500 via-red-600 to-orange-500" />
+          <div class="p-6">
+            <!-- Icon + Title -->
+            <div class="flex items-start gap-4">
+              <div class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-red-100">
+                <Icon name="lucide:receipt" class="h-5 w-5 text-red-600" />
+              </div>
+              <div>
+                <h2 id="delete-sale-modal-title" class="text-base font-bold text-gray-900">
+                  Delete Sale
+                </h2>
+                <p class="mt-1 text-sm text-gray-500">
+                  Choose how to handle this sale record.
+                  <span v-if="saleToDelete.status === 'confirmed'" class="font-medium text-orange-600">
+                    This is a confirmed sale.
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Mode selection (only for confirmed sales) -->
+            <div v-if="saleToDelete.status === 'confirmed'" class="mt-5 space-y-3">
+              <!-- Option: Soft delete -->
+              <label
+                class="flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition-colors"
+                :class="deleteMode === 'soft' ? 'border-amber-400 bg-amber-50' : 'border-gray-200 bg-white hover:bg-gray-50'"
+              >
+                <input
+                  v-model="deleteMode"
+                  type="radio"
+                  value="soft"
+                  class="mt-0.5 h-4 w-4 text-amber-500 border-gray-300 focus:ring-amber-400"
+                />
+                <div>
+                  <div class="flex items-center gap-2">
+                    <Icon name="lucide:archive" class="h-4 w-4 text-amber-600" />
+                    <span class="text-sm font-semibold text-gray-900">Keep in history (exclude from calculations)</span>
+                  </div>
+                  <p class="mt-1 text-xs text-gray-500">
+                    The sale record is preserved for audit purposes but removed from revenue reports and dashboards.
+                    <strong>Stock is NOT restored</strong> — goods already left the warehouse.
+                  </p>
+                </div>
+              </label>
+
+              <!-- Option: Hard delete -->
+              <label
+                class="flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition-colors"
+                :class="deleteMode === 'hard' ? 'border-red-400 bg-red-50' : 'border-gray-200 bg-white hover:bg-gray-50'"
+              >
+                <input
+                  v-model="deleteMode"
+                  type="radio"
+                  value="hard"
+                  class="mt-0.5 h-4 w-4 text-red-500 border-gray-300 focus:ring-red-400"
+                />
+                <div>
+                  <div class="flex items-center gap-2">
+                    <Icon name="lucide:trash-2" class="h-4 w-4 text-red-600" />
+                    <span class="text-sm font-semibold text-gray-900">Remove completely (restore stock)</span>
+                  </div>
+                  <p class="mt-1 text-xs text-gray-500">
+                    Permanently deletes all records for this sale including items and payments.
+                    <strong>Stock quantities are restored</strong> to their products.
+                  </p>
+                </div>
+              </label>
+            </div>
+
+            <!-- Draft/cancelled: just confirm hard delete -->
+            <div v-else class="mt-5 rounded-xl border border-gray-200 bg-gray-50 p-4">
+              <div class="flex items-center gap-2 text-sm text-gray-700">
+                <Icon name="lucide:info" class="h-4 w-4 text-gray-400 flex-shrink-0" />
+                This is a <strong class="mx-1">{{ saleToDelete.status }}</strong> sale — it will be permanently deleted.
+                No stock will be restored.
+              </div>
+            </div>
+
+            <!-- Warning -->
+            <div class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-600">
+              <Icon name="lucide:triangle-alert" class="inline-block h-3.5 w-3.5 mr-1 mb-0.5" />
+              This action cannot be undone.
+            </div>
+
+            <!-- Actions -->
+            <div class="mt-6 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                @click="closeDeleteModal"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                :disabled="isDeleting"
+                class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                @click="confirmDeleteSale"
+              >
+                <Icon v-if="isDeleting" name="lucide:loader-2" class="h-4 w-4 animate-spin" />
+                <Icon v-else name="lucide:trash-2" class="h-4 w-4" />
+                {{ isDeleting ? 'Deleting…' : deleteMode === 'soft' ? 'Exclude from Calculations' : 'Delete Sale' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
 </template>
+
+<style scoped>
+.sale-delete-modal-enter-active,
+.sale-delete-modal-leave-active {
+  transition: opacity 0.2s ease;
+}
+.sale-delete-modal-enter-from,
+.sale-delete-modal-leave-to {
+  opacity: 0;
+}
+</style>

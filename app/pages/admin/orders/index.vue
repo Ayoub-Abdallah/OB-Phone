@@ -4,7 +4,7 @@ definePageMeta({ layout: 'admin' });
 const { t } = useI18n();
 const toast = useToast();
 const { currencySymbol } = useSettings();
-const { canEdit } = useAuth();
+const { canEdit, isAdmin } = useAuth();
 
 const statusFilter = ref<string>('');
 const { data, refresh, pending } = await useFetch('/api/orders', {
@@ -34,6 +34,11 @@ const statusStyles: Record<string, string> = {
 
 const selectedOrder = ref<(typeof orders.value)[number] | null>(null);
 const actionLoading = ref(false);
+
+// ── Delete order state ──────────────────────────────────────────────────────
+const showDeleteModal = ref(false);
+const deleteRestoreStock = ref(false);
+const orderToDelete = ref<(typeof orders.value)[number] | null>(null);
 
 function fmt(n: number | null | undefined) {
   return `${(n ?? 0).toLocaleString()} ${currencySymbol.value}`;
@@ -85,6 +90,38 @@ async function convertToSale(order: { id: string }) {
     await navigateTo(`/admin/sales/${res.saleId}`);
   } catch (e: any) {
     toast.error(e?.data?.message || t('orders.errors.generic'));
+  } finally {
+    actionLoading.value = false;
+  }
+}
+
+// ── Delete handlers ──────────────────────────────────────────────────────────
+function openDeleteModal(order: (typeof orders.value)[number]) {
+  orderToDelete.value = order;
+  // Default: restore stock only for orders that decremented it
+  deleteRestoreStock.value = order.status === 'confirmed' || order.status === 'delivered';
+  showDeleteModal.value = true;
+}
+
+function closeDeleteModal() {
+  showDeleteModal.value = false;
+  orderToDelete.value = null;
+}
+
+async function confirmDeleteOrder() {
+  if (!orderToDelete.value) return;
+  actionLoading.value = true;
+  try {
+    await $fetch(`/api/orders/${orderToDelete.value.id}`, {
+      method: 'DELETE',
+      query: { restoreStock: deleteRestoreStock.value },
+    });
+    toast.success('Order deleted successfully');
+    closeDeleteModal();
+    selectedOrder.value = null;
+    await refresh();
+  } catch (e: any) {
+    toast.error(e?.data?.message || 'Failed to delete order');
   } finally {
     actionLoading.value = false;
   }
@@ -196,6 +233,16 @@ useHead({ title: t('orders.title') });
                   >
                     {{ t('orders.actions.confirm') }}
                   </UiButton>
+                  <!-- Admin delete button (row level) -->
+                  <button
+                    v-if="isAdmin"
+                    type="button"
+                    class="inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-400 hover:bg-red-50 hover:text-red-500 transition-colors"
+                    title="Delete order"
+                    @click.stop="openDeleteModal(order)"
+                  >
+                    <Icon name="lucide:trash-2" class="h-3.5 w-3.5" />
+                  </button>
                 </div>
               </td>
             </tr>
@@ -277,56 +324,181 @@ useHead({ title: t('orders.title') });
         </div>
 
         <!-- Actions -->
-        <div v-if="canEdit" class="flex flex-wrap items-center justify-end gap-2">
-          <template v-if="!selectedOrder.saleId">
-            <UiButton
-              v-if="selectedOrder.status === 'new'"
-              variant="outline"
-              :loading="actionLoading"
-              @click="setStatus(selectedOrder, 'cancelled')"
-            >
-              {{ t('orders.actions.cancel') }}
-            </UiButton>
-            <UiButton
-              v-if="selectedOrder.status === 'confirmed'"
-              variant="outline"
-              :loading="actionLoading"
-              @click="setStatus(selectedOrder, 'cancelled')"
-            >
-              {{ t('orders.actions.cancelRestock') }}
-            </UiButton>
-            <UiButton
-              v-if="selectedOrder.status === 'new'"
-              :loading="actionLoading"
-              @click="setStatus(selectedOrder, 'confirmed')"
-            >
-              {{ t('orders.actions.confirm') }}
-            </UiButton>
-            <UiButton
-              v-if="selectedOrder.status === 'confirmed'"
-              :loading="actionLoading"
-              @click="setStatus(selectedOrder, 'delivered')"
-            >
-              {{ t('orders.actions.deliver') }}
-            </UiButton>
-            <UiButton
-              v-if="['confirmed', 'delivered'].includes(selectedOrder.status)"
-              variant="secondary"
-              :loading="actionLoading"
-              @click="convertToSale(selectedOrder)"
-            >
-              <Icon name="lucide:receipt" class="h-4 w-4 ltr:mr-1.5 rtl:ml-1.5" />
-              {{ t('orders.actions.convert') }}
-            </UiButton>
-          </template>
-          <NuxtLink v-else :to="`/admin/sales/${selectedOrder.saleId}`">
-            <UiButton variant="secondary">
-              <Icon name="lucide:receipt" class="h-4 w-4 ltr:mr-1.5 rtl:ml-1.5" />
-              {{ t('orders.actions.viewSale') }}
-            </UiButton>
-          </NuxtLink>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Admin delete button (detail modal) -->
+          <button
+            v-if="isAdmin"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-100 hover:border-red-300 transition-colors"
+            @click="openDeleteModal(selectedOrder)"
+          >
+            <Icon name="lucide:trash-2" class="h-4 w-4" />
+            Delete Order
+          </button>
+
+          <div v-if="canEdit" class="flex flex-wrap items-center justify-end gap-2 flex-1">
+            <template v-if="!selectedOrder.saleId">
+              <UiButton
+                v-if="selectedOrder.status === 'new'"
+                variant="outline"
+                :loading="actionLoading"
+                @click="setStatus(selectedOrder, 'cancelled')"
+              >
+                {{ t('orders.actions.cancel') }}
+              </UiButton>
+              <UiButton
+                v-if="selectedOrder.status === 'confirmed'"
+                variant="outline"
+                :loading="actionLoading"
+                @click="setStatus(selectedOrder, 'cancelled')"
+              >
+                {{ t('orders.actions.cancelRestock') }}
+              </UiButton>
+              <UiButton
+                v-if="selectedOrder.status === 'new'"
+                :loading="actionLoading"
+                @click="setStatus(selectedOrder, 'confirmed')"
+              >
+                {{ t('orders.actions.confirm') }}
+              </UiButton>
+              <UiButton
+                v-if="selectedOrder.status === 'confirmed'"
+                :loading="actionLoading"
+                @click="setStatus(selectedOrder, 'delivered')"
+              >
+                {{ t('orders.actions.deliver') }}
+              </UiButton>
+              <UiButton
+                v-if="['confirmed', 'delivered'].includes(selectedOrder.status)"
+                variant="secondary"
+                :loading="actionLoading"
+                @click="convertToSale(selectedOrder)"
+              >
+                <Icon name="lucide:receipt" class="h-4 w-4 ltr:mr-1.5 rtl:ml-1.5" />
+                {{ t('orders.actions.convert') }}
+              </UiButton>
+            </template>
+            <NuxtLink v-else :to="`/admin/sales/${selectedOrder.saleId}`">
+              <UiButton variant="secondary">
+                <Icon name="lucide:receipt" class="h-4 w-4 ltr:mr-1.5 rtl:ml-1.5" />
+                {{ t('orders.actions.viewSale') }}
+              </UiButton>
+            </NuxtLink>
+          </div>
         </div>
       </div>
     </UiModal>
+
+    <!-- ─────────────────────────────────────────────────────────────────────
+         Delete Order Confirmation Modal
+         ───────────────────────────────────────────────────────────────────── -->
+    <Teleport to="body">
+      <Transition name="delete-modal">
+        <div
+          v-if="showDeleteModal && orderToDelete"
+          class="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-order-modal-title"
+        >
+          <!-- Backdrop -->
+          <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" @click="closeDeleteModal" />
+
+          <!-- Panel -->
+          <div class="relative z-10 w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/10">
+            <div class="h-1.5 w-full bg-gradient-to-r from-red-500 via-red-600 to-orange-500" />
+            <div class="p-6">
+              <!-- Icon + Title -->
+              <div class="flex items-start gap-4">
+                <div class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-red-100">
+                  <Icon name="lucide:trash-2" class="h-5 w-5 text-red-600" />
+                </div>
+                <div>
+                  <h2 id="delete-order-modal-title" class="text-base font-bold text-gray-900">
+                    Delete Order {{ orderToDelete.orderNumber }}
+                  </h2>
+                  <p class="mt-1 text-sm text-gray-500">
+                    This will permanently remove this order from the system.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Stock restore option (only relevant for confirmed/delivered) -->
+              <div
+                v-if="orderToDelete.status === 'confirmed' || orderToDelete.status === 'delivered'"
+                class="mt-5 rounded-xl border border-gray-200 bg-gray-50 p-4"
+              >
+                <p class="mb-3 text-sm font-semibold text-gray-700">
+                  Stock handling
+                </p>
+                <label class="flex cursor-pointer items-start gap-3 rounded-lg p-2 hover:bg-white transition-colors">
+                  <input
+                    v-model="deleteRestoreStock"
+                    type="checkbox"
+                    class="mt-0.5 h-4 w-4 rounded border-gray-300 text-red-600 focus:ring-red-500"
+                  />
+                  <div>
+                    <span class="block text-sm font-medium text-gray-800">Restore stock to inventory</span>
+                    <span class="block text-xs text-gray-500 mt-0.5">
+                      Since this order was {{ orderToDelete.status }}, stock was previously decremented.
+                      Check this to return those items to inventory.
+                    </span>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Warning for converted orders -->
+              <div
+                v-if="orderToDelete.saleId"
+                class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4"
+              >
+                <div class="flex items-center gap-2">
+                  <Icon name="lucide:triangle-alert" class="h-4 w-4 text-amber-600 flex-shrink-0" />
+                  <p class="text-sm font-medium text-amber-800">
+                    This order was converted to a sale. The linked sale will remain.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="mt-6 flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  class="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                  @click="closeDeleteModal"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  :disabled="actionLoading"
+                  class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  @click="confirmDeleteOrder"
+                >
+                  <Icon
+                    v-if="actionLoading"
+                    name="lucide:loader-2"
+                    class="h-4 w-4 animate-spin"
+                  />
+                  <Icon v-else name="lucide:trash-2" class="h-4 w-4" />
+                  {{ actionLoading ? 'Deleting…' : 'Delete Order' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
+
+<style scoped>
+.delete-modal-enter-active,
+.delete-modal-leave-active {
+  transition: opacity 0.2s ease;
+}
+.delete-modal-enter-from,
+.delete-modal-leave-to {
+  opacity: 0;
+}
+</style>
